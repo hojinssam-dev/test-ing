@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>오늘의 운동일지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17181A;
+    --bg-alt:#1c1e21;
+    --card:#212327;
+    --card2:#25272b;
+    --border:#2E3136;
+    --ink:#F5F3EE;
+    --ink-dim:#9A9C9F;
+    --ink-dimmer:#6C6E71;
+    --amber:#E3B23C;
+    --amber-soft:#3a331e;
+    --rust:#D9694F;
+    --rust-soft:#3a2620;
+    --teal:#3E8074;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+  body{
+    font-family:'Noto Sans KR',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .num{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:0.01em;}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 16px 0;}
+
+  /* header */
+  .eyebrow{
+    font-family:'Oswald',sans-serif;
+    font-size:11px;
+    letter-spacing:0.28em;
+    color:var(--amber);
+    text-transform:uppercase;
+    margin:0 0 4px;
+  }
+  h1{
+    margin:0 0 18px;
+    font-size:22px;
+    font-weight:900;
+    letter-spacing:-0.01em;
+  }
+
+  /* card */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .label{
+    font-size:12px;
+    color:var(--ink-dim);
+    font-weight:500;
+    margin-bottom:7px;
+    display:block;
+  }
+  input[type=text], input[type=number]{
+    width:100%;
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    color:var(--ink);
+    border-radius:10px;
+    padding:11px 12px;
+    font-size:15px;
+    font-family:'Noto Sans KR',sans-serif;
+    outline:none;
+  }
+  input:focus{border-color:var(--amber);}
+  input::placeholder{color:var(--ink-dimmer);}
+
+  /* body part chips */
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+  .chip{
+    padding:8px 13px;
+    border-radius:999px;
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    color:var(--ink-dim);
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    user-select:none;
+    transition:all .12s ease;
+  }
+  .chip.active{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:#1a1608;
+    font-weight:700;
+  }
+
+  /* stepper rows */
+  .stepper-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;}
+  .stepper{
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px 8px 8px;
+    text-align:center;
+  }
+  .stepper .label{margin-bottom:6px;}
+  .stepper-row{display:flex;align-items:center;justify-content:center;gap:6px;}
+  .stepper-row .num{font-size:19px;min-width:44px;}
+  .step-btn{
+    width:30px;height:30px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--card2);
+    color:var(--ink);
+    font-size:17px;
+    line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .step-btn:active{background:var(--amber);color:#1a1608;border-color:var(--amber);}
+
+  details.advanced{margin-top:12px;}
+  details.advanced summary{
+    font-size:12.5px;color:var(--ink-dim);cursor:pointer;list-style:none;
+    display:flex;align-items:center;gap:5px;
+  }
+  details.advanced summary::-webkit-details-marker{display:none;}
+  details.advanced summary:before{content:"▸";display:inline-block;transition:transform .15s;}
+  details.advanced[open] summary:before{transform:rotate(90deg);}
+  .adv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+
+  .btn{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    font-family:'Noto Sans KR',sans-serif;
+  }
+  .btn-primary{background:var(--amber);color:#1a1608;margin-top:14px;}
+  .btn-primary:active{opacity:0.85;}
+  .btn-ghost{background:var(--bg-alt);color:var(--ink);border:1px solid var(--border);}
+  .btn-teal{background:var(--teal);color:#eafff9;}
+  .btn-row{display:flex;gap:8px;margin-top:10px;}
+  .btn-row .btn{margin-top:0;}
+
+  /* result reveal */
+  .result{display:none;}
+  .result.show{display:block;}
+  .result-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .result-title{font-size:14px;font-weight:700;color:var(--ink);}
+  .badge{
+    font-family:'Oswald',sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    padding:3px 9px;
+    border-radius:999px;
+  }
+  .badge.up{background:var(--amber-soft);color:var(--amber);}
+  .badge.down{background:var(--rust-soft);color:var(--rust);}
+  .badge.new{background:#1f2b28;color:var(--teal);}
+  .stat-row{display:flex;gap:10px;margin-bottom:12px;}
+  .stat{flex:1;background:var(--bg-alt);border-radius:10px;padding:10px;text-align:center;}
+  .stat .num{font-size:20px;display:block;}
+  .stat .cap{font-size:11px;color:var(--ink-dim);margin-top:2px;}
+
+  /* plate compare bar */
+  .compare{margin-top:4px;}
+  .compare-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+  .compare-tag{font-size:11px;color:var(--ink-dim);width:44px;flex-shrink:0;}
+  .compare-track{flex:1;height:16px;background:var(--bg-alt);border-radius:999px;overflow:hidden;position:relative;}
+  .compare-fill{height:100%;border-radius:999px;transition:width .4s ease;}
+  .compare-fill.prev{background:repeating-linear-gradient(90deg,#5a5c60,#5a5c60 8px,#4a4c50 8px,#4a4c50 10px);}
+  .compare-fill.now{background:repeating-linear-gradient(90deg,var(--amber),var(--amber) 8px,#c99a2f 8px,#c99a2f 10px);}
+  .compare-val{font-size:11.5px;color:var(--ink-dim);width:62px;text-align:right;flex-shrink:0;}
+
+  /* today list */
+  .entry-row{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 0;border-bottom:1px solid var(--border);
+  }
+  .entry-row:last-child{border-bottom:none;}
+  .entry-part{
+    font-size:10.5px;font-weight:700;color:var(--amber);
+    background:var(--amber-soft);border-radius:6px;padding:3px 6px;flex-shrink:0;
+  }
+  .entry-main{flex:1;min-width:0;}
+  .entry-name{font-size:14px;font-weight:500;}
+  .entry-sub{font-size:12px;color:var(--ink-dim);margin-top:2px;}
+  .entry-delta{font-size:11.5px;flex-shrink:0;text-align:right;}
+  .entry-delta.up{color:var(--amber);}
+  .entry-delta.down{color:var(--rust);}
+  .del-btn{
+    width:26px;height:26px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg-alt);color:var(--ink-dimmer);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;
+  }
+  .empty-hint{color:var(--ink-dimmer);font-size:13px;text-align:center;padding:14px 0;}
+
+  .totals{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);}
+  .totals .stat{background:var(--card2);}
+
+  textarea.msg{
+    width:100%;min-height:220px;background:var(--bg-alt);border:1px solid var(--border);
+    color:var(--ink);border-radius:10px;padding:12px;font-size:13.5px;line-height:1.6;
+    font-family:'Noto Sans KR',sans-serif;resize:vertical;
+  }
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;
+    font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;
+    z-index:50;
+  }
+  .toast.show{opacity:1;}
+  .footer-note{text-align:center;color:var(--ink-dimmer);font-size:11px;margin-top:16px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">PT SESSION LOG</p>
+  <h1>오늘의 운동일지</h1>
+
+  <div class="card">
+    <label class="label">회원 이름</label>
+    <input type="text" id="memberInput" list="memberList" placeholder="예: 김민준">
+    <datalist id="memberList"></datalist>
+  </div>
+
+  <div class="card">
+    <label class="label">운동 부위</label>
+    <div class="chips" id="chips"></div>
+
+    <label class="label">운동 종류</label>
+    <input type="text" id="exerciseInput" list="exerciseList" placeholder="예: 벤치프레스">
+    <datalist id="exerciseList"></datalist>
+
+    <div class="stepper-grid">
+      <div class="stepper">
+        <span class="label">무게(kg)</span>
+        <div class="stepper-row">
+          <div class="step-btn" data-target="weight" data-delta="-2.5">−</div>
+          <span class="num" id="weightVal">20</span>
+          <div class="step-btn" data-target="weight" data-delta="2.5">+</div>
+        </div>
+      </div>
+      <div class="stepper">
+        <span class="label">횟수</span>
+        <div class="stepper-row">
+          <div class="step-btn" data-target="reps" data-delta="-1">−</div>
+          <span class="num" id="repsVal">10</span>
+          <div class="step-btn" data-target="reps" data-delta="1">+</div>
+        </div>
+      </div>
+      <div class="stepper">
+        <span class="label">세트</span>
+        <div class="stepper-row">
+          <div class="step-btn" data-target="sets" data-delta="-1">−</div>
+          <span class="num" id="setsVal">3</span>
+          <div class="step-btn" data-target="sets" data-delta="1">+</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>칼로리 계산 옵션 (선택)</summary>
+      <div class="adv-grid">
+        <div>
+          <label class="label">회원 체중(kg)</label>
+          <input type="number" id="bodyweightInput" placeholder="70">
+        </div>
+        <div>
+          <label class="label">운동 시간(분)</label>
+          <input type="number" id="minutesInput" placeholder="10">
+        </div>
+      </div>
+    </details>
+
+    <button class="btn btn-primary" id="addBtn">이 세트 기록 추가</button>
+  </div>
+
+  <div class="card result" id="resultCard">
+    <div class="result-head">
+      <span class="result-title">방금 기록</span>
+      <span class="badge" id="resultBadge"></span>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><span class="num" id="rVolume">0</span><span class="cap">총 볼륨(kg)</span></div>
+      <div class="stat"><span class="num" id="rKcal">0</span><span class="cap">소모 칼로리(kcal)</span></div>
+    </div>
+    <div class="compare" id="compareBlock"></div>
+  </div>
+
+  <div class="card">
+    <div class="result-head">
+      <span class="result-title">오늘 기록 목록</span>
+    </div>
+    <div id="todayList"><p class="empty-hint">아직 추가된 운동이 없어요.</p></div>
+    <div class="totals" id="totalsBlock" style="display:none;">
+      <div class="stat"><span class="num" id="tVolume">0</span><span class="cap">오늘 총 볼륨(kg)</span></div>
+      <div class="stat"><span class="num" id="tKcal">0</span><span class="cap">오늘 총 칼로리(kcal)</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <button class="btn btn-teal" id="genBtn">일지 메시지 생성</button>
+    <div id="msgBlock" style="display:none;margin-top:12px;">
+      <textarea class="msg" id="msgArea" readonly></textarea>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="copyBtn" style="flex:1;">복사하기</button>
+        <button class="btn btn-ghost" id="resetBtn" style="flex:1;">새 회원 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note">칼로리는 운동 강도(MET) 기반 추정치이며 실제 소모량과 차이가 있을 수 있어요.<br>기록은 이 기기의 내 계정에만 저장되며 회원별 이전 기록과 비교하는 데 사용돼요.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BODY_PARTS = [
+  {key:'chest', label:'가슴', met:5,   exs:['벤치프레스','인클라인 벤치프레스','덤벨 플라이','푸시업','케이블 크로스오버','딥스']},
+  {key:'back',  label:'등',   met:5,   exs:['랫풀다운','바벨로우','데드리프트','풀업','시티드 로우','원암 덤벨로우']},
+  {key:'shoulder', label:'어깨', met:4.5, exs:['밀리터리 프레스','사이드 레터럴 레이즈','프론트 레이즈','리어 델트 플라이','아놀드 프레스']},
+  {key:'arm',   label:'팔',   met:4,   exs:['바벨컬','덤벨컬','트라이셉스 익스텐션','케이블 푸시다운','해머컬']},
+  {key:'leg',   label:'하체', met:6,   exs:['스쿼트','레그프레스','레그컬','레그익스텐션','런지','힙쓰러스트']},
+  {key:'core',  label:'코어', met:4,   exs:['플랭크','크런치','행잉레그레이즈','러시안트위스트','케이블 크런치']},
+  {key:'cardio',label:'유산소', met:8, exs:['러닝머신','사이클','로잉머신','스텝퍼','계단오르기']},
+  {key:'full',  label:'전신', met:6,   exs:['클린앤저크','스내치','버피','케틀벨 스윙']},
+];
+
+let selected = BODY_PARTS[0];
+let weight=20, reps=10, sets=3;
+let todayEntries = [];
+let historySaved = false;
+
+const $ = id => document.getElementById(id);
+
+function slug(s){
+  return String(s||'').trim().replace(/\s+/g,'_').replace(/[\/\\'"]/g,'') || 'x';
+}
+async function safeGet(key){
+  try{ const r = await window.storage.get(key,false); return r ? r.value : null; }
+  catch(e){ return null; }
+}
+async function safeSet(key,val){
+  try{ await window.storage.set(key, val, false); return true; }
+  catch(e){ console.error('storage set failed',e); return false; }
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+/* ---------- chips & exercise datalist ---------- */
+function renderChips(){
+  const box = $('chips');
+  box.innerHTML = '';
+  BODY_PARTS.forEach(bp=>{
+    const el = document.createElement('div');
+    el.className = 'chip' + (bp.key===selected.key ? ' active':'');
+    el.textContent = bp.label;
+    el.onclick = ()=>{ selected = bp; renderChips(); renderExerciseOptions(); };
+    box.appendChild(el);
+  });
+}
+function renderExerciseOptions(){
+  const dl = $('exerciseList');
+  dl.innerHTML = selected.exs.map(e=>`<option value="${e}">`).join('');
+}
+
+/* ---------- steppers ---------- */
+document.querySelectorAll('.step-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const target = btn.dataset.target;
+    const delta = parseFloat(btn.dataset.delta);
+    if(target==='weight'){ weight = Math.max(0, Math.round((weight+delta)*10)/10); $('weightVal').textContent = weight; }
+    if(target==='reps'){ reps = Math.max(1, reps+delta); $('repsVal').textContent = reps; }
+    if(target==='sets'){ sets = Math.max(1, sets+delta); $('setsVal').textContent = sets; }
+  });
+});
+
+/* ---------- members ---------- */
+async function loadMembers(){
+  const raw = await safeGet('pt-log:members');
+  let list = [];
+  try{ list = raw ? JSON.parse(raw) : []; }catch(e){ list=[]; }
+  $('memberList').innerHTML = list.map(m=>`<option value="${m}">`).join('');
+  return list;
+}
+async function addMemberIfNew(name){
+  const raw = await safeGet('pt-log:members');
+  let list = [];
+  try{ list = raw ? JSON.parse(raw) : []; }catch(e){ list=[]; }
+  if(!list.includes(name)){
+    list.push(name);
+    await safeSet('pt-log:members', JSON.stringify(list));
+    $('memberList').innerHTML = list.map(m=>`<option value="${m}">`).join('');
+  }
+}
+$('memberInput').addEventListener('blur', async ()=>{
+  const name = $('memberInput').value.trim();
+  if(!name) return;
+  const bw = await safeGet('pt-log:bw:'+slug(name));
+  if(bw && !$('bodyweightInput').value){ $('bodyweightInput').value = bw; }
+});
+
+/* ---------- history ---------- */
+async function getHistory(memberSlug, exSlug){
+  const raw = await safeGet('pt-log:hist:'+memberSlug+'::'+exSlug);
+  try{ return raw ? JSON.parse(raw) : []; }catch(e){ return []; }
+}
+async function appendHistory(memberSlug, exSlug, entry){
+  const list = await getHistory(memberSlug, exSlug);
+  list.push(entry);
+  while(list.length>8) list.shift();
+  await safeSet('pt-log:hist:'+memberSlug+'::'+exSlug, JSON.stringify(list));
+}
+
+/* ---------- calc ---------- */
+function computeVolume(w,r,s){ return w*r*s; }
+function computeCalories(met, bodyweight, minutes){ return met*3.5*bodyweight/200*minutes; }
+
+/* ---------- add entry ---------- */
+$('addBtn').addEventListener('click', async ()=>{
+  const member = $('memberInput').value.trim();
+  const exercise = $('exerciseInput').value.trim();
+  if(!member){ toast('회원 이름을 입력해주세요'); $('memberInput').focus(); return; }
+  if(!exercise){ toast('운동 종류를 입력해주세요'); $('exerciseInput').focus(); return; }
+  if(weight<=0){ toast('무게를 입력해주세요'); return; }
+
+  const bodyweight = parseFloat($('bodyweightInput').value) || 70;
+  const minutes = parseFloat($('minutesInput').value) || 10;
+  const volume = computeVolume(weight, reps, sets);
+  const kcal = computeCalories(selected.met, bodyweight, minutes);
+
+  const mSlug = slug(member);
+  const eSlug = slug(exercise);
+  const hist = await getHistory(mSlug, eSlug);
+  const prev = hist.length ? hist[hist.length-1] : null;
+
+  let deltaVolumePct = null, deltaWeight = null, isFirst = !prev;
+  if(prev){
+    deltaVolumePct = prev.volume>0 ? Math.round(((volume-prev.volume)/prev.volume)*1000)/10 : null;
+    deltaWeight = Math.round((weight-prev.weight)*10)/10;
+  }
+
+  const entry = {
+    part: selected.label, partKey: selected.key,
+    exercise, weight, reps, sets, volume, kcal,
+    minutes, bodyweight,
+    prevVolume: prev ? prev.volume : null,
+    prevWeight: prev ? prev.weight : null,
+    deltaVolumePct, deltaWeight, isFirst,
+    date: new Date().toISOString().slice(0,10)
+  };
+
+  todayEntries.push(entry);
+  renderResult(entry);
+  renderTodayList();
+});
+
+/* ---------- render result card ---------- */
+function renderResult(entry){
+  $('resultCard').classList.add('show');
+  $('rVolume').textContent = Math.round(entry.volume).toLocaleString();
+  $('rKcal').textContent = Math.round(entry.kcal).toLocaleString();
+
+  const badge = $('resultBadge');
+  if(entry.isFirst){
+    badge.textContent = '첫 기록'; badge.className='badge new';
+  } else if(entry.deltaVolumePct>0){
+    badge.textContent = '▲ +'+entry.deltaVolumePct+'%'; badge.className='badge up';
+  } else if(entry.deltaVolumePct<0){
+    badge.textContent = '▼ '+entry.deltaVolumePct+'%'; badge.className='badge down';
+  } else {
+    badge.textContent = '동일'; badge.className='badge new';
+  }
+
+  const cmp = $('compareBlock');
+  if(entry.isFirst){
+    cmp.innerHTML = `<p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 0;">이 운동은 처음 기록돼요. 다음 시간부터 변화를 비교해드릴게요.</p>`;
+  } else {
+    const max = Math.max(entry.volume, entry.prevVolume, 1);
+    const prevPct = Math.round((entry.prevVolume/max)*100);
+    const nowPct = Math.round((entry.volume/max)*100);
+    cmp.innerHTML = `
+      <div class="compare-row">
+        <span class="compare-tag">지난번</span>
+        <div class="compare-track"><div class="compare-fill prev" style="width:${prevPct}%"></div></div>
+        <span class="compare-val">${Math.round(entry.prevVolume).toLocaleString()}kg</span>
+      </div>
+      <div class="compare-row">
+        <span class="compare-tag">오늘</span>
+        <div class="compare-track"><div class="compare-fill now" style="width:${nowPct}%"></div></div>
+        <span class="compare-val">${Math.round(entry.volume).toLocaleString()}kg</span>
+      </div>
+      <p style="font-size:12px;color:var(--ink-dim);margin:2px 0 0;">무게 변화: ${entry.deltaWeight>=0?'+':''}${entry.deltaWeight}kg</p>
+    `;
+  }
+}
+
+/* ---------- render today list ---------- */
+function renderTodayList(){
+  const box = $('todayList');
+  if(!todayEntries.length){
+    box.innerHTML = '<p class="empty-hint">아직 추가된 운동이 없어요.</p>';
+    $('totalsBlock').style.display='none';
+    return;
+  }
+  box.innerHTML = '';
+  todayEntries.forEach((e,i)=>{
+    const row = document.createElement('div');
+    row.className = 'entry-row';
+    let deltaHtml = '<span class="entry-delta" style="color:var(--teal);">첫 기록</span>';
+    if(!e.isFirst){
+      const up = e.deltaVolumePct>=0;
+      deltaHtml = `<span class="entry-delta ${up?'up':'down'}">${up?'▲':'▼'} ${Math.abs(e.deltaVolumePct)}%</span>`;
+    }
+    row.innerHTML = `
+      <span class="entry-part">${e.part}</span>
+      <div class="entry-main">
+        <div class="entry-name">${e.exercise}</div>
+        <div class="entry-sub">${e.weight}kg × ${e.reps}회 × ${e.sets}세트 · 볼륨 ${Math.round(e.volume).toLocaleString()}kg · ${Math.round(e.kcal)}kcal</div>
+      </div>
+      ${deltaHtml}
+      <div class="del-btn" data-idx="${i}">✕</div>
+    `;
+    box.appendChild(row);
+  });
+  document.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      todayEntries.splice(parseInt(btn.dataset.idx),1);
+      renderTodayList();
+    };
+  });
+
+  const totalVolume = todayEntries.reduce((a,e)=>a+e.volume,0);
+  const totalKcal = todayEntries.reduce((a,e)=>a+e.kcal,0);
+  $('tVolume').textContent = Math.round(totalVolume).toLocaleString();
+  $('tKcal').textContent = Math.round(totalKcal).toLocaleString();
+  $('totalsBlock').style.display='flex';
+}
+
+/* ---------- generate message ---------- */
+$('genBtn').addEventListener('click', async ()=>{
+  const member = $('memberInput').value.trim();
+  if(!member){ toast('회원 이름을 입력해주세요'); return; }
+  if(!todayEntries.length){ toast('추가된 운동 기록이 없어요'); return; }
+
+  const date = new Date();
+  const dateStr = `${date.getFullYear()}.${String(date.getMonth()+1).padStart(2,'0')}.${String(date.getDate()).padStart(2,'0')}`;
+
+  let lines = [];
+  lines.push(`${member}님 오늘 운동일지 📋`);
+  lines.push(`📅 ${dateStr}`);
+  lines.push('');
+  todayEntries.forEach(e=>{
+    lines.push(`💪 ${e.part} - ${e.exercise}`);
+    lines.push(`   ${e.weight}kg × ${e.reps}회 × ${e.sets}세트 (총 ${Math.round(e.volume).toLocaleString()}kg)`);
+    if(e.isFirst){
+      lines.push(`   오늘 처음 기록한 운동이에요`);
+    } else {
+      const up = e.deltaVolumePct>=0;
+      lines.push(`   지난번 대비 볼륨 ${up?'+':''}${e.deltaVolumePct}% (${Math.round(e.prevVolume).toLocaleString()}kg → ${Math.round(e.volume).toLocaleString()}kg)`);
+    }
+    lines.push(`   예상 소모 칼로리: 약 ${Math.round(e.kcal)}kcal`);
+    lines.push('');
+  });
+  const totalVolume = todayEntries.reduce((a,e)=>a+e.volume,0);
+  const totalKcal = todayEntries.reduce((a,e)=>a+e.kcal,0);
+  lines.push(`📊 오늘의 총 볼륨: ${Math.round(totalVolume).toLocaleString()}kg`);
+  lines.push(`🔥 총 소모 칼로리: 약 ${Math.round(totalKcal).toLocaleString()}kcal`);
+  lines.push('');
+  lines.push('오늘도 고생하셨습니다! 다음 시간에 뵐게요 💪');
+
+  $('msgArea').value = lines.join('\n');
+  $('msgBlock').style.display = 'block';
+
+  if(!historySaved){
+    const mSlug = slug(member);
+    for(const e of todayEntries){
+      await appendHistory(mSlug, slug(e.exercise), {date:e.date, weight:e.weight, reps:e.reps, sets:e.sets, volume:e.volume});
+    }
+    await addMemberIfNew(member);
+    const bw = parseFloat($('bodyweightInput').value);
+    if(bw) await safeSet('pt-log:bw:'+mSlug, String(bw));
+    historySaved = true;
+  }
+});
+
+$('copyBtn').addEventListener('click', async ()=>{
+  const text = $('msgArea').value;
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('복사되었습니다');
+  }catch(e){
+    $('msgArea').select();
+    document.execCommand('copy');
+    toast('복사되었습니다');
+  }
+});
+
+$('resetBtn').addEventListener('click', ()=>{
+  todayEntries = [];
+  historySaved = false;
+  $('memberInput').value = '';
+  $('exerciseInput').value = '';
+  $('bodyweightInput').value = '';
+  $('minutesInput').value = '';
+  weight=20; reps=10; sets=3;
+  $('weightVal').textContent=weight; $('repsVal').textContent=reps; $('setsVal').textContent=sets;
+  $('resultCard').classList.remove('show');
+  $('msgBlock').style.display='none';
+  renderTodayList();
+  toast('새 회원 기록을 시작해요');
+});
+
+/* ---------- init ---------- */
+renderChips();
+renderExerciseOptions();
+loadMembers();
+</script>
+</body>
+</html>
